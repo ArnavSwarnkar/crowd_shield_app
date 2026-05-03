@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stampede Alert System - Website Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .status-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .status-connected {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .status-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .indicator-connected {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        .indicator-disconnected {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #f0f1ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8eaff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #c82333;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #218838;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .alerts-log {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-item.high {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-time {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .modal-message {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .modal-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚨 Stampede Alert System</h1>
+            <p class="subtitle">Real-time Crowd Density & Risk Detection</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="connectedClients">0</div>
+                <div class="stat-label">Connected Devices</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalAlerts">0</div>
+                <div class="stat-label">Alerts Sent</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalVideos">0</div>
+                <div class="stat-label">Videos Analyzed</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Status Card -->
+            <div class="card">
+                <h2>📊 Server Status</h2>
+                <div id="statusBox" class="status-box status-disconnected">
+                    <span class="status-indicator indicator-disconnected"></span>
+                    Checking connection...
+                </div>
+                <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">
+                    Server: <strong id="serverStatus">localhost:8000</strong>
+                </p>
+                <button class="btn-primary" onclick="checkStatus()">Refresh Status</button>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="card">
+                <h2>⚡ Quick Actions</h2>
+                <p style="color: #666; margin-bottom: 15px;">Test the alert system without uploading videos</p>
+                <div class="button-group">
+                    <button class="btn-success" onclick="sendTestAlert('HIGH', '5 minutes')">
+                        Test Alert (HIGH)
+                    </button>
+                    <button class="btn-primary" onclick="sendTestAlert('MEDIUM', '3 minutes')">
+                        Test Alert (MEDIUM)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Video Upload Card -->
+            <div class="card full-width">
+                <h2>📹 Upload Video for Analysis</h2>
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('videoInput').click()">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">Drag and drop your video here</div>
+                    <div class="upload-hint">or click to browse (MP4, AVI, MOV, MKV)</div>
+                    <input type="file" id="videoInput" accept="video/*" onchange="uploadFile(event)">
+                </div>
+                <div class="progress" id="uploadProgress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Log Card -->
+            <div class="card full-width">
+                <h2>📋 Alert History</h2>
+                <div class="alerts-log" id="alertsLog">
+                    <p style="text-align: center; color: #999; padding: 30px;">
+                        No alerts yet. Upload a video or click "Test Alert" to get started.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <div class="modal-title" id="successTitle">Success!</div>
+            <div class="modal-message" id="successMessage">Alert sent to all connected devices</div>
+            <button class="btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let alertCount = 0;
+        let videoCount = 0;
+
+        // Drag and drop handling
+        const uploadArea = document.getElementById('uploadArea');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('videoInput').files = files;
+                uploadFile({ target: { files: files } });
+            }
+        });
+
+        async function uploadFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showProgress(true);
+                const response = await fetch(`${API_URL}/upload-video`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    videoCount++;
+                    document.getElementById('totalVideos').textContent = videoCount;
+                    
+                    showSuccessModal(
+                        'Video Uploaded!',
+                        data.risk_detected 
+                            ? '⚠️ High stampede risk detected! Alert sent to all devices.'
+                            : '✅ Video analyzed. No high risk detected.'
+                    );
+                    
+                    // Reset input
+                    document.getElementById('videoInput').value = '';
+                    showProgress(false);
+                } else {
+                    alert('Error uploading video: ' + data.detail);
+                    showProgress(false);
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Error uploading video: ' + error.message);
+                showProgress(false);
+            }
+        }
+
+        async function sendTestAlert(riskLevel, duration) {
+            try {
+                const response = await fetch(`${API_URL}/test-alert?risk_level=${riskLevel}&duration=${duration}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                alertCount++;
+                document.getElementById('totalAlerts').textContent = alertCount;
+
+                // Add to alerts log
+                addAlertToLog(`Test Alert (${riskLevel})`, duration);
+
+                showSuccessModal(
+                    `Test Alert Sent! (${riskLevel})`,
+                    `Alert sent to ${data.message.split(' ')[9] || '?'} connected devices`
+                );
+
+            } catch (error) {
+                console.error('Test alert error:', error);
+                alert('Error sending test alert: ' + error.message);
+            }
+        }
+
+        function addAlertToLog(message, duration) {
+            const alertsLog = document.getElementById('alertsLog');
+            
+            if (alertsLog.innerHTML.includes('No alerts yet')) {
+                alertsLog.innerHTML = '';
+            }
+
+            const alertItem = document.createElement('div');
+            alertItem.className = 'alert-item high';
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            
+            alertItem.innerHTML = `
+                <strong>🚨 ${message}</strong>
+                <div>Duration: ${duration}</div>
+                <div class="alert-time">${timeString}</div>
+            `;
+            
+            alertsLog.insertBefore(alertItem, alertsLog.firstChild);
+
+            // Keep only last 20 alerts
+            while (alertsLog.children.length > 20) {
+                alertsLog.removeChild(alertsLog.lastChild);
+            }
+        }
+
+        async function checkStatus() {
+            try {
+                const response = await fetch(`${API_URL}/status`);
+                const data = await response.json();
+
+                const statusBox = document.getElementById('statusBox');
+                const connectedCount = data.connected_clients;
+
+                statusBox.className = 'status-box status-connected';
+                statusBox.innerHTML = `
+                    <span class="status-indicator indicator-connected"></span>
+                    Connected: ${connectedCount} device${connectedCount !== 1 ? 's' : ''}
+                `;
+
+                document.getElementById('connectedClients').textContent = connectedCount;
+
+            } catch (error) {
+                console.error('Status check error:', error);
+                const statusBox = document.getElementById('statusBox');
+                statusBox.className = 'status-box status-disconnected';
+                statusBox.innerHTML = `
+                    <span class="status-indicator indicator-disconnected"></span>
+                    Server Connection Failed
+                `;
+                document.getElementById('connectedClients').textContent = '0';
+            }
+        }
+
+        function showProgress(show) {
+            document.getElementById('uploadProgress').style.display = show ? 'block' : 'none';
+            if (show) {
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 30;
+                    if (progress > 90) progress = 90;
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('progressFill').textContent = Math.floor(progress) + '%';
+                    
+                    if (show === false) {
+                        clearInterval(interval);
+                    }
+                }, 200);
+            }
+        }
+
+        function showSuccessModal(title, message) {
+            document.getElementById('successTitle').textContent = title;
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('show');
+        }
+
+        // Check status on page load
+        window.addEventListener('load', () => {
+            checkStatus();
+            // Check status every 5 seconds
+            setInterval(checkStatus, 5000);
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('successModal').addEventListener('click', (e) => {
+            if (e.target.id === 'successModal') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
